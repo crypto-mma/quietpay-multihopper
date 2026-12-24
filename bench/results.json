@@ -1,0 +1,34 @@
+{
+  "data": "Local fake API and a sample file. No real transfer has been made.",
+  "production": {
+    "qualifying_volume_usd": 0,
+    "transfers": 0,
+    "customers": 0,
+    "threshold_usd": 100000
+  },
+  "tests": {
+    "passed": 204,
+    "skipped": 0
+  },
+  "sample": {
+    "people": 5,
+    "delivered_usdc": "4,415.00",
+    "routing_fee_usdc": "22.075",
+    "partner_share_usdc": "11.0375",
+    "payer_sends_usdc": "4,437.075",
+    "volume_if_it_were_real_usd": "4,415.00",
+    "volume_counted_usd": 0
+  },
+  "guards": {
+    "a_same_external_id_transfers_created": 1,
+    "b_forged_webhook_http_status": 401,
+    "c_status_after_screening_refusal": "screening_refused",
+    "d_excluded_volume_usd": {
+      "test_mode": 0,
+      "failed": 0,
+      "refunded": 0,
+      "evm": 0,
+      "free": 0
+    }
+  }
+}

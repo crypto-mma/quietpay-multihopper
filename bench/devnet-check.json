@@ -1,0 +1,90 @@
+{
+  "data": "Real calls to the MultiHopper devnet. The payment request was not paid and no money moved.",
+  "checked_at": "2026-12-23T23:51:36.024Z",
+  "passed": 11,
+  "checks": [
+    "usage answers in test mode with the fields the volume check reads",
+    "one payment request covers 5 people and waits for payment",
+    "the payer is asked for the total plus 0.5%, and for SOL equal to the three SOL fees",
+    "screens, hops, hop fee and network fee equal our devnet fee rules",
+    "the same key and body return the same transfer",
+    "the same key with another body is refused with MH_071",
+    "the production USDC mint is refused with MH_122",
+    "resume can find the transfer by our reference in the list",
+    "an unknown transfer is refused with MH_121",
+    "the unpaid test transfer counts as $0",
+    "no name, purpose or external_id from the CSV was sent"
+  ],
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/usage",
+      "status": 200,
+      "ms": 1723
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/solana/transfers",
+      "status": 201,
+      "ms": 3373
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/solana/transfers/{transferId}",
+      "status": 200,
+      "ms": 371
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/solana/transfers",
+      "status": 200,
+      "ms": 321
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/solana/transfers",
+      "status": 409,
+      "ms": 319
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/solana/transfers",
+      "status": 400,
+      "ms": 362
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/solana/transfers?limit=100",
+      "status": 200,
+      "ms": 494
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/solana/transfers/{transferId}",
+      "status": 404,
+      "ms": 322
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/solana/transfers/{transferId}",
+      "status": 200,
+      "ms": 364
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usage",
+      "status": 200,
+      "ms": 318
+    }
+  ],
+  "quote": {
+    "people": 5,
+    "hops": 3,
+    "payment_usdc_raw": "4437075000",
+    "payment_lamports": "12332698",
+    "screens": 9,
+    "screening_lamports": "2476323",
+    "hop_fee_lamports": "6000000",
+    "network_fee_lamports": "3856375"
+  }
+}

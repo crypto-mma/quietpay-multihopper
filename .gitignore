@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+data/
+
+# Extra words the hygiene check must never find (names, handles). Local only.
+.private-terms
+
+# Vercel project link. Names the account.
+.vercel

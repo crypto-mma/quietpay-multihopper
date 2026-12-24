@@ -1,0 +1,37 @@
+{
+  "data": "Real requests to the hosted devnet receiver. No transfer was paid.",
+  "receiver": "https://quietpay-multihopper.vercel.app/api/webhook",
+  "webhook_id": 698,
+  "checked_at": "2026-12-24T15:43:29.448Z",
+  "passed": 7,
+  "checks": [
+    {
+      "name": "no signature is refused",
+      "status": 401
+    },
+    {
+      "name": "a made-up signature is refused",
+      "status": 401
+    },
+    {
+      "name": "a signature made with another secret is refused",
+      "status": 401
+    },
+    {
+      "name": "a body changed after signing is refused",
+      "status": 401
+    },
+    {
+      "name": "a valid signature is accepted",
+      "status": 200
+    },
+    {
+      "name": "the same event sent again is accepted again",
+      "status": 200
+    },
+    {
+      "name": "MultiHopper devnet lists this receiver as active",
+      "webhook_id": 698
+    }
+  ]
+}

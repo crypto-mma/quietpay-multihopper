@@ -1,0 +1,29 @@
+{
+  "name": "quietpay",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @quietpay/web dev",
+    "build": "pnpm --filter @quietpay/web build",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/payout-core && tsc -p apps/web && tsc -p api",
+    "lint": "eslint . --max-warnings 0 && pnpm typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^17.0.0",
+    "playwright": "^1.66.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
+  }
+}

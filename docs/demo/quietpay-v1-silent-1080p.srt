@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:04,543
+Five people to pay. One CSV.
+
+2
+00:00:04,543 --> 00:00:09,048
+The total and every fee are on screen before anything is sent.
+
+3
+00:00:09,048 --> 00:00:13,798
+Now a live call to MultiHopper's devnet. The key stays on our server.
+
+4
+00:00:13,798 --> 00:00:18,999
+MultiHopper answers with the same total, 4,437.075 USDC, and the same fee, 22.075 USDC.
+
+5
+00:00:18,999 --> 00:00:24,165
+A sample payout, run in the browser. No wallet, and no money moves.
+
+6
+00:00:24,165 --> 00:00:33,102
+Each person gets a receipt that shows only their own payment.
+
+7
+00:00:33,102 --> 00:00:36,968
+Change the amount in a copy, and the check fails.
+
+8
+00:00:36,968 --> 00:00:42,861
+Run the same file again, and all 5 payments are blocked.
+
+9
+00:00:42,861 --> 00:00:52,343
+If screening refuses a wallet, the payout stops. It never shows as paid.
+
+10
+00:00:52,343 --> 00:00:56,855
+Production volume is $0. Samples and devnet never count.
+
+11
+00:00:56,855 --> 00:01:02,527
+The test suite, from a fresh clone of the public repository.
+
+12
+00:01:02,527 --> 00:01:06,132
+204 tests passed, none skipped.
+
+13
+00:01:06,132 --> 00:01:09,639
+The live webhook receiver. Top: what we send. Bottom: the server's own log.
+
+14
+00:01:09,639 --> 00:01:13,395
+Forged signatures get 401. Correctly signed events get 200.
+
+15
+00:01:13,395 --> 00:01:20,130
+Next, an event we did not send: MultiHopper's devnet calls the receiver itself.
+
+16
+00:01:20,130 --> 00:01:25,406
+The last line is MultiHopper's own devnet event: signature checked, answered 200.
+
+17
+00:01:25,406 --> 00:01:30,607
+Devnet quote and webhook preview. Wallet signing, mainnet payment execution, and persistent database storage are not built yet.

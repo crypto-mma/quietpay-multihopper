@@ -1,0 +1,53 @@
+# Submission fields and their state. Not submitted. A null value means it does not exist yet.
+contest: multihopper-build-and-route
+listing_slug: multihopper-build-and-route-challenge-up-to-dollar50000-revenue-share-1
+deadline_utc: "2027-01-11T21:59:59Z"
+
+eligibility_gate:
+  qualifying_volume_usd_min: 100000
+  formula: "collected_percentage_fees_usd / 0.0025"
+  current_value: 0
+
+fields:
+  - id: live_url_and_demo
+    required: true
+    value: "https://quietpay-multihopper.vercel.app"
+    video_url: null # TODO: YouTube link
+    video_plays: false
+    check: "The URL opens signed out on desktop and phone; the video plays and shows the live product."
+    source_sentence: "Live product URL and a short demo video."
+  - id: problem_and_integration
+    required: true
+    value: "docs/SUPERTEAM-SUBMISSION-DRAFT.md, sections 2 and 3"
+    check: "Every number matches bench/results.json."
+    source_sentence: "Description of the user problem and your MultiHopper integration."
+  - id: repository_and_docs
+    required: true
+    value: "https://github.com/crypto-mma/quietpay-multihopper"
+    check: "The repository is public; make test passes on a fresh clone."
+    source_sentence: "Repository or review access and technical documentation."
+  - id: integration_identifier
+    required: true
+    value: null
+    check: "MultiHopper confirmed the identifier for this product."
+    source_sentence: "Registered integration identifier and verifiable transaction evidence."
+  - id: volume_summary
+    required: true
+    value: null
+    check: "Production only; the smaller of the ledger and GET /api/v1/usage; at least 100000."
+    source_sentence: "Qualifying-volume summary, genuine customer/use-case evidence and contact details."
+  - id: traction
+    required: true
+    value: null
+    check: "Real customers only."
+    source_sentence: "Provide traction metrics and growth stats"
+  - id: community
+    required: true
+    value: null
+    check: "Joined the Builder Community and followed MultiHopper on X."
+    source_sentence: "Join the MultiHopper Builder Community"
+  - id: production_onboarding
+    required: true
+    value: null
+    check: "Production key issued, rewards wallet registered and funded, one real delivered payout."
+    source_sentence: "Ship a working Solana product integrating MultiHopper and complete production onboarding."
