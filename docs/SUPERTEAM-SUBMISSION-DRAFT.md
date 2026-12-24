@@ -8,7 +8,7 @@ The listing says "DO NOT SUBMIT A PROJECT UNTIL YOU HAVE INTEGRATED MULTIHOPPER.
 
 - Live product: https://quietpay-multihopper.vercel.app
 - Repository and documentation: https://github.com/crypto-mma/quietpay-multihopper
-- Demo video: OPEN. The link comes once it is uploaded. Recorded so far, silent with captions: [quietpay-v1-silent-1080p.mp4](demo/quietpay-v1-silent-1080p.mp4)
+- Demo video, narrated in English, under 2 minutes: https://youtu.be/VDXfKqJYsVw. Silent copy with captions: [quietpay-v1-silent-1080p.mp4](demo/quietpay-v1-silent-1080p.mp4)
 
 ## 2. The user problem
 

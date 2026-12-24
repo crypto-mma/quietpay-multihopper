@@ -12,8 +12,8 @@ fields:
   - id: live_url_and_demo
     required: true
     value: "https://quietpay-multihopper.vercel.app"
-    video_url: null # TODO: YouTube link
-    video_plays: false
+    video_url: "https://youtu.be/VDXfKqJYsVw"
+    video_plays: true
     check: "The URL opens signed out on desktop and phone; the video plays and shows the live product."
     source_sentence: "Live product URL and a short demo video."
   - id: problem_and_integration
