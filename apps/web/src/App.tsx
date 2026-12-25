@@ -1,25 +1,60 @@
-import { type BatchIssue, SAMPLE_CSV, isTerminal, parseBatch } from "@quietpay/payout-core";
+import { type BatchIssue, DEVNET_USDC_MINT, type HostedConfig, SAMPLE_CSV, isTerminal, parseBatch } from "@quietpay/payout-core";
 import { useEffect, useState } from "react";
 import { PayoutForm } from "./PayoutForm.tsx";
-import { PREVIEW_SCOPE } from "./preview.ts";
+import { MAINNET_SCOPE, PREVIEW_SCOPE } from "./preview.ts";
 import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { VolumePanel } from "./VolumePanel.tsx";
 import { type Outcome, type SampleBatch, advance, isHeld, sampleVolume } from "./sample-run.ts";
 
 const STEP_MS = 700;
 const EXAMPLE = parseBatch(SAMPLE_CSV);
+const DEFAULT_CONFIG: HostedConfig = {
+  cluster: "devnet",
+  liveEnabled: false,
+  usdcMint: DEVNET_USDC_MINT,
+  webhookPath: "/api/webhook",
+};
+
+function isHostedConfig(value: unknown): value is HostedConfig {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Partial<HostedConfig>;
+  return (
+    (candidate.cluster === "devnet" || candidate.cluster === "mainnet-beta") &&
+    typeof candidate.liveEnabled === "boolean" &&
+    typeof candidate.usdcMint === "string" &&
+    typeof candidate.webhookPath === "string"
+  );
+}
 
 export function App() {
+  const [config, setConfig] = useState<HostedConfig>(DEFAULT_CONFIG);
   const [csv, setCsv] = useState("");
   const [outcome, setOutcome] = useState<Outcome>("delivered");
   const [batches, setBatches] = useState<SampleBatch[]>([]);
   const [blocked, setBlocked] = useState<BatchIssue[]>([]);
   const [selected, setSelected] = useState(0);
 
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/config")
+      .then(async (response) => {
+        if (!response.ok) return;
+        const parsed: unknown = await response.json();
+        if (active && isHostedConfig(parsed)) setConfig(parsed);
+      })
+      .catch(() => {
+        // Static preview without server functions stays in devnet preview mode.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const draft = parseBatch(csv);
   const last = batches.at(-1);
   const current = last?.csv === csv ? last : undefined;
   const running = last !== undefined && !isTerminal(last.status);
+  const isMainnet = config.cluster === "mainnet-beta" && config.liveEnabled;
 
   useEffect(() => {
     if (!running) return;
@@ -51,8 +86,8 @@ export function App() {
           <img src="/favicon.svg" alt="" width="28" height="28" />
           QuietPay
         </a>
-        <p className="mode" data-testid="mode-badge">
-          Devnet preview
+        <p className="mode" data-testid="mode-badge" data-cluster={config.cluster}>
+          {isMainnet ? "Mainnet-beta (Live)" : "Devnet preview"}
         </p>
       </header>
 
@@ -61,11 +96,12 @@ export function App() {
           <h1>Pay your team from one CSV</h1>
           <p>Check a USDC payout for up to 20 people on Solana, see the exact cost, and try it as a sample with a receipt for each person.</p>
           <p className="scope" data-testid="preview-scope">
-            {PREVIEW_SCOPE}
+            {isMainnet ? MAINNET_SCOPE : PREVIEW_SCOPE}
           </p>
         </div>
 
         <PayoutForm
+          config={config}
           csv={csv}
           draft={draft}
           current={current}
@@ -89,7 +125,11 @@ export function App() {
         <dl>
           <div>
             <dt>Your keys stay with you</dt>
-            <dd>QuietPay never asks for a private key or a seed phrase. No wallet connects to this site yet, and production volume is $0.</dd>
+            <dd>
+              {isMainnet
+                ? "QuietPay never asks for a private key or a seed phrase. Phantom signs the single mainnet deposit transaction directly."
+                : "QuietPay never asks for a private key or a seed phrase. No wallet connects on this devnet preview, and production volume is $0."}
+            </dd>
           </div>
           <div>
             <dt>What routing does</dt>

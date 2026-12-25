@@ -44,7 +44,7 @@ The test suite, from a fresh clone of the public repository.
 
 12
 00:01:02,527 --> 00:01:06,132
-204 tests passed, none skipped.
+220 tests passed, none skipped.
 
 13
 00:01:06,132 --> 00:01:09,639
@@ -64,4 +64,4 @@ The last line is MultiHopper's own devnet event: signature checked, answered 200
 
 17
 00:01:25,406 --> 00:01:30,607
-Devnet quote and webhook preview. Wallet signing, mainnet payment execution, and persistent database storage are not built yet.
+Devnet quote and webhook preview. Live mainnet payouts are off on this preview; persistent database storage is not built yet.

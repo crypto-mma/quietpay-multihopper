@@ -119,6 +119,23 @@ v2 events: `solana_transfer.paid`, `solana_transfer.delivered`, `solana_transfer
 
 [`previewFees`](../packages/payout-core/src/fees.ts#L71) has both sets of rules. The sample page uses the published prices, because production has not been measured.
 
+## Measured on mainnet (read-only)
+
+2026-12-25, with a real `mh_live_` key against `https://multihopper.com`. `make mainnet-check` repeats the read-only calls and writes [mainnet-check.json](../bench/mainnet-check.json). Zero transfers were created and zero funds moved.
+
+| Call | HTTP | Answer |
+| --- | --- | --- |
+| `GET /api/health` | 404 | Same as devnet: no health route |
+| `GET /api/v1/usage` (no key) | 401 | `MH_001` |
+| `GET /api/v1/usage` | 200 | `isTestMode: false`, all counters zero |
+| `GET /api/v1/chains` | 200 | Lists `solana` plus mainnet EVM chains (`testnet: false`) |
+| `GET /api/v1/webhooks` | 200 | `items: []` (0 v1 webhooks registered yet) |
+| `GET /api/v2/solana/transfers?limit=5` | 200 | `transfers: []` |
+| `GET /api/v2/solana/transfers/{unknown}` | 404 | `MH_121` |
+| `POST /api/v1/transfers/estimate` (5 people, 4,437.075 USDC gross, mainnet mint) | 200 | `isTestMode: false`, `tier: "premium"`, 50 bps (`22.075 USDC` fee, `11.0375 USDC` partner share, `4,415.00 USDC` net), `82,720,582` lamports up front (`22,701,200` refundable), `usdEquivalent: 4436.86` via `onchain_pool` |
+| `POST /api/v1/transfers/estimate` (1 person, 10.05 USDC gross, mainnet mint) | 200 | `isTestMode: false`, `tier: "tier_0"`, 50 bps (`0.05 USDC` fee), `0` hop flat fee (confirms $0 hop fee up to $50), `58,848,182` lamports up front (`18,746,000` refundable) |
+| `POST /api/v1/transfers/estimate` (devnet USDC mint on mainnet) | 400 | `MH_010` (`Unsupported token mint`) |
+
 ## Not in the docs
 
 1. How long an `Idempotency-Key` is remembered.

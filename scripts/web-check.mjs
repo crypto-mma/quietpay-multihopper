@@ -1,12 +1,12 @@
-// Drives the built app in a real browser at desktop and phone width.
+// Drives the built app in a real browser at desktop and phone width, in both devnet preview and mainnet-beta live mode.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { isPayableWallet } from "../packages/payout-core/src/index.ts";
-import { PREVIEW_SCOPE } from "../apps/web/src/preview.ts";
+import { DEVNET_USDC_MINT, SAMPLE_PAYER, USDC_MINT, isPayableWallet } from "../packages/payout-core/src/index.ts";
+import { MAINNET_SCOPE, PREVIEW_SCOPE } from "../apps/web/src/preview.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "apps/web/dist");
@@ -27,18 +27,86 @@ for (const text of ["x-api-key", "mh_live_", "mh_test_", "whsec_"]) {
 }
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-// Stands in for /api/quote. Each page gets a useless answer first, then a real devnet answer from 2026-12-24.
-const QUOTE = {
+const DEVNET_QUOTE = {
   network: "devnet", people: 5, deliveredRaw: "4415000000", feeRaw: "22075000", partnerShareRaw: "11037500", payerSendsRaw: "4437075000",
   solUpFrontLamports: "64720582", solRefundableLamports: "22701200", quotedAt: "2026-12-24T00:30:00.000Z",
 };
+const MAINNET_QUOTE = {
+  network: "mainnet-beta", people: 5, deliveredRaw: "4415000000", feeRaw: "22075000", partnerShareRaw: "11037500", payerSendsRaw: "4437075000",
+  solUpFrontLamports: "82720582", solRefundableLamports: "22701200", quotedAt: "2026-12-25T12:00:00.000Z",
+};
+const MAINNET_PAYOUT = {
+  cluster: "mainnet-beta",
+  transferId: "b".repeat(64),
+  referenceId: "qp-main-check",
+  status: "awaiting_payment",
+  tokenMint: USDC_MINT,
+  amount: "4415000000",
+  payment: {
+    address: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+    amount: "4437075000",
+    solAmount: "12332698",
+    received: "0",
+    payBy: "2026-12-25T13:00:00.000Z",
+  },
+  fees: {
+    platformFee: "22075000",
+    hopFeeLamports: "6000000",
+    networkFeeLamports: "3856375",
+    screeningFeeLamports: "2476323",
+    intermediateHops: 3,
+  },
+  recentBlockhash: "41QEAxCXDR2Pds5MxYk18raMPhUS5tbPezDtbB99GGSx",
+  lastValidBlockHeight: 463_795_045,
+};
+const MAINNET_STATUS = {
+  cluster: "mainnet-beta",
+  transferId: "b".repeat(64),
+  rawStatus: "in_transit",
+  status: "in_transit",
+  label: "Routing",
+  detail: "Moving through MultiHopper's hops.",
+  tone: "neutral",
+  payouts: { paid: 2, total: 5 },
+  refundReason: null,
+};
+
 const askedFor = [];
+const payoutBodies = [];
 const server = createServer((request, response) => {
+  const mode = request.headers["x-mode"] === "mainnet-beta" ? "mainnet-beta" : "devnet";
+  if (request.url === "/api/config") {
+    const config =
+      mode === "mainnet-beta"
+        ? { cluster: "mainnet-beta", liveEnabled: true, usdcMint: USDC_MINT, webhookPath: "/api/webhooks/multihopper" }
+        : { cluster: "devnet", liveEnabled: false, usdcMint: DEVNET_USDC_MINT, webhookPath: "/api/webhook" };
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(config));
+    return;
+  }
   if (request.url.startsWith("/api/quote")) {
     const width = request.headers["x-width"];
+    if (mode === "mainnet-beta") {
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(MAINNET_QUOTE));
+      return;
+    }
     const again = askedFor.some((each) => each.width === width);
     askedFor.push({ width, url: request.url });
-    response.writeHead(200, { "content-type": again ? "application/json" : "text/html" }).end(again ? JSON.stringify(QUOTE) : "<!doctype html>");
+    response.writeHead(200, { "content-type": again ? "application/json" : "text/html" }).end(again ? JSON.stringify(DEVNET_QUOTE) : "<!doctype html>");
+    return;
+  }
+  if (request.url === "/api/payouts" && request.method === "POST") {
+    let raw = "";
+    request.on("data", (chunk) => {
+      raw += String(chunk);
+    });
+    request.on("end", () => {
+      payoutBodies.push(raw);
+      response.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify(MAINNET_PAYOUT));
+    });
+    return;
+  }
+  if (request.url.startsWith("/api/payouts?transferId=") && request.method === "GET") {
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(MAINNET_STATUS));
     return;
   }
   const path = request.url === "/" ? "/index.html" : request.url;
@@ -56,7 +124,7 @@ const browser = await chromium.launch();
 try {
   // Each width has its own browser context, so they run side by side.
   await Promise.all([[1440, 1000], [390, 844]].map(async ([width, height]) => {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"], extraHTTPHeaders: { "x-width": String(width) } });
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"], extraHTTPHeaders: { "x-width": String(width), "x-mode": "devnet" } });
     const page = await context.newPage();
     // A fixed date keeps the screenshots the same from run to run.
     await page.clock.setFixedTime("2026-12-23T01:00:00Z");
@@ -220,7 +288,100 @@ try {
 
     check(`${width}px has no console errors or outside requests`, () => assert.deepEqual(problems, []));
     await context.close();
+
+    // 8. Mainnet-beta mode: distinct badge, mainnet quote, Phantom connect, v0 deposit tx signing and live status check.
+    const mainContext = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, extraHTTPHeaders: { "x-width": String(width), "x-mode": "mainnet-beta" } });
+    const mainPage = await mainContext.newPage();
+    const mainProblems = [];
+    mainPage.on("console", (message) => message.type() === "error" && mainProblems.push(message.text()));
+    mainPage.on("pageerror", (error) => mainProblems.push(error.message));
+    mainPage.on("request", (request) => !request.url().startsWith(origin) && mainProblems.push(`outside request ${request.url()}`));
+
+    await mainPage.addInitScript((payerAddr) => {
+      window.__signedTxMeta = null;
+      window.phantom = {
+        solana: {
+          isPhantom: true,
+          publicKey: null,
+          async connect() {
+            this.publicKey = { toBase58: () => payerAddr, toString: () => payerAddr };
+            return { publicKey: this.publicKey };
+          },
+          async disconnect() {
+            this.publicKey = null;
+          },
+          async signAndSendTransaction(tx) {
+            const bytes = tx.serialize();
+            window.__signedTxMeta = {
+              version: tx.version,
+              sigCount: bytes[0],
+              v0Prefix: bytes[65],
+              byteLength: bytes.length,
+              summary: tx.summary,
+            };
+            return { signature: "5FakeMainnetSignature1111111111111111111111111111111111111111111" };
+          },
+        },
+      };
+    }, SAMPLE_PAYER);
+
+    await mainPage.goto(origin);
+    await mainPage.evaluate(() => document.fonts.ready);
+    await mainPage.locator('[data-testid="mode-badge"][data-cluster="mainnet-beta"]').waitFor();
+    const mainBadge = await mainPage.getByTestId("mode-badge").innerText();
+    const mainScope = await mainPage.getByTestId("preview-scope").innerText();
+    check(`${width}px mainnet-beta mode shows distinct live badge and scope`, () => {
+      assert.equal(mainBadge, "Mainnet-beta (Live)");
+      assert.equal(mainScope, MAINNET_SCOPE);
+    });
+
+    await mainPage.getByRole("button", { name: "Load 5-person sample" }).click();
+    await mainPage.getByRole("button", { name: "Get a live quote" }).click();
+    const mainQuote = await mainPage.getByTestId("live-quote").innerText();
+    check(`${width}px mainnet-beta quote labels Solana mainnet-beta`, () => {
+      assert.match(mainQuote, /0\.0828 SOL[\s\S]*on Solana mainnet-beta\. No transfer was created/);
+    });
+
+    await mainPage.getByRole("button", { name: "Connect Phantom" }).click();
+    await mainPage.getByTestId("connected-wallet").waitFor();
+    await mainPage.getByRole("button", { name: "Create mainnet deposit request" }).click();
+    await mainPage.getByTestId("mainnet-deposit").waitFor();
+    await mainPage.getByRole("button", { name: "Sign and send mainnet deposit" }).click();
+    await mainPage.getByTestId("mainnet-signature").waitFor();
+    const txMeta = await mainPage.evaluate(() => window.__signedTxMeta);
+    check(`${width}px Phantom signs a valid Solana v0 deposit tx for exact USDC and SOL`, () => {
+      assert.equal(txMeta.version, 0);
+      assert.equal(txMeta.sigCount, 1);
+      assert.equal(txMeta.v0Prefix, 0x80);
+      assert.ok(txMeta.byteLength > 200 && txMeta.byteLength < 1232);
+      assert.equal(txMeta.summary.usdcMint, USDC_MINT);
+      assert.equal(txMeta.summary.usdcAmountRaw, "4437075000");
+      assert.equal(txMeta.summary.solAmountLamports, "12332698");
+    });
+
+    await mainPage.getByRole("button", { name: "Check transfer status" }).click();
+    const liveStatus = await mainPage.getByTestId("mainnet-status").innerText();
+    check(`${width}px mainnet-beta polls live status and shows payout progress`, () => {
+      assert.match(liveStatus, /Routing\.[\s\S]*2 of 5 paid/);
+    });
+
+    const mainOver = await mainPage.evaluate(() => {
+      const edge = document.documentElement.clientWidth;
+      const wide = [...document.querySelectorAll("body *")].filter((el) => !el.closest("textarea") && el.getBoundingClientRect().right > edge + 0.5);
+      const cut = [...document.querySelectorAll("button, dd, dt, h1, h2, p, strong")].filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline");
+      return { scroll: document.documentElement.scrollWidth - edge, wide: wide.length, cut: cut.map((el) => el.textContent.slice(0, 40)) };
+    });
+    check(`${width}px mainnet-beta deposit flow: nothing overflows`, () => assert.deepEqual(mainOver, { scroll: 0, wide: 0, cut: [] }));
+    check(`${width}px mainnet-beta has no console errors or outside requests`, () => assert.deepEqual(mainProblems, []));
+    await mainContext.close();
   }));
+
+  check("mainnet deposit request sends no CSV names, purposes or external_ids", () => {
+    assert.ok(payoutBodies.length === 2);
+    for (const raw of payoutBodies) {
+      assert.doesNotMatch(raw, /dec-eng-01|Maya Lin|bounty-117|Infrastructure/);
+    }
+  });
 } finally {
   await browser.close();
   server.close();

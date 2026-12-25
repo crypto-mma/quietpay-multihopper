@@ -1,8 +1,9 @@
 {
-  "passed": 58,
+  "passed": 71,
   "failed": 0,
   "checks": [
     "1440px 20 long rows: nothing overflows",
+    "1440px Phantom signs a valid Solana v0 deposit tx for exact USDC and SOL",
     "1440px a name over the limit is refused",
     "1440px a useless quote answer shows an error and no figures",
     "1440px copies one person's receipt with its code and the sample label",
@@ -19,6 +20,11 @@
     "1440px live quote: nothing overflows",
     "1440px long name errors: nothing overflows",
     "1440px longest unbroken name: nothing overflows",
+    "1440px mainnet-beta deposit flow: nothing overflows",
+    "1440px mainnet-beta has no console errors or outside requests",
+    "1440px mainnet-beta mode shows distinct live badge and scope",
+    "1440px mainnet-beta polls live status and shows payout progress",
+    "1440px mainnet-beta quote labels Solana mainnet-beta",
     "1440px makes no anonymity, audit or live payment claim",
     "1440px receipt is marked as a sample",
     "1440px refused payout never shows completed, delivered or a payment receipt",
@@ -30,6 +36,7 @@
     "1440px shows the preview badge",
     "1440px takes 20 people",
     "390px 20 long rows: nothing overflows",
+    "390px Phantom signs a valid Solana v0 deposit tx for exact USDC and SOL",
     "390px a name over the limit is refused",
     "390px a useless quote answer shows an error and no figures",
     "390px copies one person's receipt with its code and the sample label",
@@ -46,6 +53,11 @@
     "390px live quote: nothing overflows",
     "390px long name errors: nothing overflows",
     "390px longest unbroken name: nothing overflows",
+    "390px mainnet-beta deposit flow: nothing overflows",
+    "390px mainnet-beta has no console errors or outside requests",
+    "390px mainnet-beta mode shows distinct live badge and scope",
+    "390px mainnet-beta polls live status and shows payout progress",
+    "390px mainnet-beta quote labels Solana mainnet-beta",
     "390px makes no anonymity, audit or live payment claim",
     "390px receipt is marked as a sample",
     "390px refused payout never shows completed, delivered or a payment receipt",
@@ -59,6 +71,7 @@
     "bundle has no mh_live_",
     "bundle has no mh_test_",
     "bundle has no whsec_",
-    "bundle has no x-api-key"
+    "bundle has no x-api-key",
+    "mainnet deposit request sends no CSV names, purposes or external_ids"
   ]
 }

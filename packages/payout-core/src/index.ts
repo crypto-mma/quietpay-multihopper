@@ -5,5 +5,6 @@ export * from "./money.ts";
 export * from "./quote.ts";
 export * from "./receipt.ts";
 export * from "./sample.ts";
+export * from "./solana-tx.ts";
 export * from "./status.ts";
 export * from "./volume.ts";

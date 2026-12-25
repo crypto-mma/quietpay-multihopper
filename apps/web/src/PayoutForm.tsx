@@ -1,12 +1,14 @@
-import { type BatchIssue, type BatchResult, CSV_COLUMNS, SAMPLE_CSV, formatUsdc, shortAddress } from "@quietpay/payout-core";
+import { type BatchIssue, type BatchResult, CSV_COLUMNS, type HostedConfig, SAMPLE_CSV, formatUsdc, shortAddress } from "@quietpay/payout-core";
 import { type DragEvent, useRef, useState } from "react";
 import { CostLadder } from "./CostLadder.tsx";
 import { LiveQuote } from "./LiveQuote.tsx";
-import { PREVIEW_SCOPE } from "./preview.ts";
+import { MainnetPanel } from "./MainnetPanel.tsx";
+import { MAINNET_SCOPE, PREVIEW_SCOPE } from "./preview.ts";
 import { RunStatus } from "./RunStatus.tsx";
 import type { Outcome, SampleBatch } from "./sample-run.ts";
 
 interface Props {
+  config: HostedConfig;
   csv: string;
   draft: BatchResult;
   current: SampleBatch | undefined;
@@ -26,11 +28,12 @@ const OUTCOMES: { value: Outcome; label: string }[] = [
 ];
 
 export function PayoutForm(props: Props) {
-  const { csv, draft, current, running, blocked, outcome, selected, onCsv, onOutcome, onRun, onSelect } = props;
+  const { config, csv, draft, current, running, blocked, outcome, selected, onCsv, onOutcome, onRun, onSelect } = props;
   const [editing, setEditing] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const started = csv !== "" || editing;
   const issues = csv === "" ? [] : draft.issues;
+  const isMainnet = config.cluster === "mainnet-beta" && config.liveEnabled;
 
   const readFile = async (file: File | undefined) => {
     if (file) onCsv(await file.text());
@@ -127,7 +130,11 @@ export function PayoutForm(props: Props) {
           </ul>
 
           <CostLadder totalRaw={draft.totalRaw} people={draft.rows.length} />
-          {issues.length === 0 && <LiveQuote key={`${draft.totalRaw}-${draft.rows.length}`} totalRaw={draft.totalRaw} people={draft.rows.length} />}
+          {issues.length === 0 && (
+            <LiveQuote key={`${config.cluster}-${draft.totalRaw}-${draft.rows.length}`} totalRaw={draft.totalRaw} people={draft.rows.length} cluster={config.cluster} />
+          )}
+
+          {isMainnet && issues.length === 0 && <MainnetPanel key={csv} config={config} rows={draft.rows} />}
 
           {current && <RunStatus batch={current} />}
           {blocked.length > 0 && <Issues title="Blocked. These people are already in a payout" issues={blocked} />}
@@ -145,7 +152,7 @@ export function PayoutForm(props: Props) {
             <button type="button" className="primary wide" disabled={running || issues.length > 0} onClick={onRun}>
               {running ? "Running sample" : current ? "Run the same file again" : "Run sample payout"}
             </button>
-            <p className="note">The sample runs in this browser and moves no money. {PREVIEW_SCOPE}</p>
+            <p className="note">The sample runs in this browser and moves no money. {isMainnet ? MAINNET_SCOPE : PREVIEW_SCOPE}</p>
           </div>
         </>
       )}

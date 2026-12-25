@@ -47,6 +47,14 @@ export class SolanaRpc {
     return this.#call("getTransaction", [signature, config]);
   }
 
+  /** Latest confirmed blockhash for building an unsigned Solana deposit transaction. */
+  async getLatestBlockhash(): Promise<{ blockhash: string; lastValidBlockHeight: number }> {
+    const { value } = await this.#call<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [
+      { commitment: "confirmed" },
+    ]);
+    return value;
+  }
+
   async #call<T>(method: string, params: unknown[]): Promise<T> {
     const { url, timeoutMs = 15_000, sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)) } = this.#options;
     for (let attempt = 1; ; attempt += 1) {

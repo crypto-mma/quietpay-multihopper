@@ -37,16 +37,17 @@ Routing reduces casual linkability; public-chain history remains visible. It doe
 
 | Check | Result | How to repeat it |
 | --- | --- | --- |
-| Tests | 204 tests passed, none skipped | `make test` |
-| Browser, desktop and phone width | 58 browser checks passed | `make web-check` |
+| Tests | 220 tests passed, none skipped | `make test` |
+| Browser, desktop and phone width | 71 browser checks passed (devnet preview and mainnet-beta wallet flow) | `make web-check` |
 | Real calls to MultiHopper's devnet | 11 devnet checks passed. One payment request for 5 people, never paid | `make devnet-check`, needs a devnet key |
+| Read-only calls to MultiHopper's mainnet | 10 mainnet checks passed (`isTestMode: false`, 0 transfers created) | `make mainnet-check`, needs a live key |
 | Live webhook receiver | 7 webhook checks passed: forged requests get 401, signed ones 200. Registered on devnet as webhook ID 698 | `make webhook-check`. Without keys it sends the two forgeries anyone can send |
 
 MultiHopper's own devnet events have also arrived, passed the signature check and been answered with 200: `transfer.quote_created` (v1) and `solana_transfer.payment_window_closed` (v2).
 
 ## 5. Scope and limitations
 
-- Devnet quote and webhook preview. Wallet signing, mainnet payment execution, and persistent database storage are not built yet.
+- Devnet quote and webhook preview. Live mainnet payouts are off on this preview; persistent database storage is not built yet.
 - No transfer has been paid, so delivery and refunds have only run against a local imitation of the API.
 - The payout on the web page is a sample and says so. The live quote is real.
 - QuietPay has not had an outside security review.

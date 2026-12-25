@@ -30,7 +30,10 @@ button:disabled { cursor: not-allowed; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-block: 20px; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-weight: 700; font-size: 20px; text-decoration: none; }
-.mode { color: var(--muted); font-size: 14px; }
+.mode { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 14px; font-weight: 600; }
+.mode::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #94a3b8; }
+.mode[data-cluster="mainnet-beta"] { border-color: var(--teal); background: var(--teal-wash); color: var(--teal-dark); }
+.mode[data-cluster="mainnet-beta"]::before { background: var(--teal); }
 
 main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px 40px; align-items: start; padding-block: 28px 56px; }
 .intro { grid-column: 1 / -1; max-width: 680px; }
@@ -98,6 +101,26 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 700; overflow-wrap: anywher
 .live dd { flex: none; font: 500 15px/1.6 var(--mono); }
 .live .note, .live .failed { margin-top: 8px; }
 .live .failed { color: var(--red); font-size: 15px; }
+
+.mainnet { margin-top: 18px; padding: 16px; border: 1px solid var(--teal); border-radius: 10px; background: var(--teal-wash); }
+.mainnet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.mainnet-head strong { display: block; font-weight: 700; color: var(--teal-dark); }
+.mainnet-head .secondary { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+.wallet-pill { display: inline-flex; align-items: center; gap: 12px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); }
+.mainnet-actions { margin-top: 14px; }
+.mainnet .failed { margin-top: 10px; color: var(--red); font-size: 15px; font-weight: 600; }
+.deposit-box { margin-top: 14px; padding: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); }
+.deposit-box dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 4px; }
+.deposit-box dt { flex: none; color: var(--muted); }
+.deposit-box dd { min-width: 0; text-align: right; }
+.break { overflow-wrap: anywhere; }
+.deposit-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.deposit-actions button { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+.sig-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--snow); border: 1px solid var(--line); }
+.sig-box a { display: inline-block; margin-top: 6px; color: var(--teal); font-weight: 600; font-size: 14px; }
+.mainnet-status { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.mainnet-status[data-tone="success"] strong { color: var(--teal); }
+.mainnet-status[data-tone="problem"] strong { color: var(--red); }
 
 .status { margin-top: 20px; }
 .status ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
